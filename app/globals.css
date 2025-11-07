@@ -1,26 +1,94 @@
+/* app.css / globals.css */
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* DaisyUI theme definitions placed here so we don't need to touch tailwind.config.
+   Each key in the theme object becomes a CSS variable (for example --text-primary).
+   You can reference those in your components using `style={{ color: 'var(--text-primary)' }}`
+   or with the helper classes below (e.g. `text-theme-primary`).
+*/
+@plugin "daisyui" {
+  themes: forest --default, dark --prefersdark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Theme CSS variables mapped by data-theme attribute. DaisyUI will set data-theme on <html>. */
+:root[data-theme="forest"] {
+  --text-primary: #0b6b3a;
+  --text-secondary: #1f2937;
+  --muted: #6b7280;
+  --accent-pink: #f099b5;
+  --accent-lavender: #f19af3;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root[data-theme="dark"] {
+  --text-primary: #86efac;
+  --text-secondary: #e5e7eb;
+  --muted: #9ca3af;
+  --accent-pink: #f099b5;
+  --accent-lavender: #c4b5fd;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Small helper classes that map to the theme CSS variables. Use these in JSX: */
+.text-theme-primary { color: var(--text-primary); }
+.text-theme-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--muted); }
+.text-accent-pink { color: var(--accent-pink); }
+.text-accent-lavender { color: var(--accent-lavender); }
+
+/* Default text theming so most content "just works" without extra classes */
+html, body { color: var(--text-secondary); }
+h1, h2, h3, h4, h5, h6 { color: var(--text-primary); }
+small, .muted { color: var(--muted); }
+
+/* Improve base layout look with smoother font rendering and background consistency */
+html, body { min-height: 100%; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* Form controls: unify text, caret and placeholder colors across themes */
+.input, .textarea, input.input, textarea.textarea {
+  color: var(--text-secondary);
+  caret-color: var(--text-primary);
 }
+.input::placeholder, .textarea::placeholder, input.input::placeholder, textarea.textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Fallback CSS for theme toggle (ensures knob moves even if peer utilities aren't applied).
+   Targets the input with id `theme-toggle` used in ThemeSwitcher.tsx. */
+#theme-toggle + label span {
+  transition: transform .2s ease-in-out;
+  transform: translateX(0);
+}
+
+#theme-toggle:checked + label span {
+  transform: translateX(1.25rem); /* matches Tailwind translate-x-5 */
+}
+
+/* Track background fallback using theme variables */
+#theme-toggle + label {
+  background: linear-gradient(90deg, var(--accent-lavender, #f19af3), var(--accent-pink, #f099b5));
+}
+
+#theme-toggle:checked + label {
+  background: linear-gradient(90deg, var(--text-primary, #0b6b3a), var(--accent-lavender, #f19af3));
+}
+
+/* Forest theme: stronger typed text color in form controls (no background changes) */
+:root[data-theme="forest"] .input,
+:root[data-theme="forest"] .textarea,
+:root[data-theme="forest"] input.input,
+:root[data-theme="forest"] textarea.textarea {
+  color: var(--text-primary);
+  caret-color: var(--text-primary);
+}
+
+/* Ensure readable input text when fields sit on a primary surface */
+:root[data-theme="forest"] .bg-primary .input,
+:root[data-theme="forest"] .bg-primary .textarea,
+:root[data-theme="forest"] .bg-primary input.input,
+:root[data-theme="forest"] .bg-primary textarea.textarea {
+  color: var(--pc);            /* primary-content (high contrast on primary) */
+  caret-color: var(--pc);
+}
+
+
